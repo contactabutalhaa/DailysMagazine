@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   Zap,
   Save,
@@ -12,6 +12,8 @@ import {
   Clock,
   RefreshCw,
   Sparkles,
+  Globe,
+  EyeOff,
 } from 'lucide-react';
 import { useAdmin } from '@/components/admin/AdminContext';
 
@@ -19,9 +21,29 @@ export default function IndexingAndVerificationPage() {
   const { seoSettings, updateSeoSettings, pingIndexNow, showToast } = useAdmin();
 
   // Settings State
+  const [siteIndexing, setSiteIndexing] = useState<'index' | 'noindex'>(
+    seoSettings.siteIndexing || 'noindex'
+  );
   const [verification, setVerification] = useState(seoSettings.webmasterVerification);
   const [indexNow, setIndexNow] = useState(seoSettings.indexNow);
   const [adsTxt, setAdsTxt] = useState(seoSettings.adsTxt);
+
+  useEffect(() => {
+    if (seoSettings.siteIndexing) {
+      setSiteIndexing(seoSettings.siteIndexing);
+    }
+  }, [seoSettings.siteIndexing]);
+
+  const handleSiteIndexingChange = (mode: 'index' | 'noindex') => {
+    setSiteIndexing(mode);
+    updateSeoSettings({ siteIndexing: mode });
+    showToast(
+      mode === 'noindex'
+        ? 'Entire website is now set to NOINDEX (blocked from search engines).'
+        : 'Entire website is now set to INDEX (visible to search engines).',
+      mode === 'noindex' ? 'info' : 'success'
+    );
+  };
 
   // Manual Submission State
   const [urlToSubmit, setUrlToSubmit] = useState('https://dailysmagazine.com/');
@@ -74,6 +96,7 @@ export default function IndexingAndVerificationPage() {
 
   const handleSaveAll = () => {
     updateSeoSettings({
+      siteIndexing,
       webmasterVerification: verification,
       indexNow,
       adsTxt,
@@ -90,7 +113,7 @@ export default function IndexingAndVerificationPage() {
             Search Indexing, APIs & Webmaster Suite
           </h1>
           <p className="text-xs text-slate-500 mt-1">
-            Configure IndexNow instant search crawling, Search Console ownership tags, and authorized seller `ads.txt`.
+            Control site-wide Index / Noindex visibility, IndexNow crawling, Search Console tags, and `ads.txt`.
           </p>
         </div>
 
@@ -100,6 +123,99 @@ export default function IndexingAndVerificationPage() {
         >
           <Save className="w-3.5 h-3.5" /> Save All Settings
         </button>
+      </div>
+
+      {/* Entire Website Index / Noindex Control Section */}
+      <div className="bg-white border border-slate-200/90 rounded-xl p-5 shadow-xs space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200 pb-3">
+          <div>
+            <h2 className="text-sm font-bold text-slate-900 flex items-center gap-2">
+              {siteIndexing === 'noindex' ? (
+                <EyeOff className="w-4 h-4 text-rose-500" />
+              ) : (
+                <Globe className="w-4 h-4 text-emerald-500" />
+              )}
+              Entire Website Search Engine Visibility
+            </h2>
+            <p className="text-xs text-slate-500 mt-0.5">
+              Choose whether search engines (Google, Bing, AI crawlers) can index your entire website.
+            </p>
+          </div>
+          <span
+            className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold border self-start sm:self-center ${
+              siteIndexing === 'noindex'
+                ? 'bg-rose-50 text-rose-700 border-rose-200'
+                : 'bg-emerald-50 text-emerald-700 border-emerald-200'
+            }`}
+          >
+            <span
+              className={`w-2 h-2 rounded-full ${
+                siteIndexing === 'noindex' ? 'bg-rose-500' : 'bg-emerald-500'
+              }`}
+            />
+            {siteIndexing === 'noindex' ? 'NOINDEX ACTIVE (Private)' : 'INDEX ACTIVE (Public)'}
+          </span>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <button
+            type="button"
+            onClick={() => handleSiteIndexingChange('index')}
+            className={`text-left p-4 rounded-xl border-2 transition-all flex items-start gap-3 ${
+              siteIndexing === 'index'
+                ? 'border-emerald-500 bg-emerald-50/40 ring-2 ring-emerald-500/15'
+                : 'border-slate-200 hover:border-slate-300 bg-white'
+            }`}
+          >
+            <div
+              className={`p-2 rounded-lg shrink-0 ${
+                siteIndexing === 'index'
+                  ? 'bg-emerald-500 text-white'
+                  : 'bg-slate-100 text-slate-500'
+              }`}
+            >
+              <Globe className="w-4 h-4" />
+            </div>
+            <div className="flex-1">
+              <div className="flex items-center justify-between">
+                <span className="text-sm font-bold text-slate-900">Index Entire Website</span>
+                {siteIndexing === 'index' && <Check className="w-4 h-4 text-emerald-600" />}
+              </div>
+              <p className="text-xs text-slate-500 mt-1 leading-relaxed">
+                Applies <code className="font-mono text-[11px] bg-slate-100 px-1 rounded">index, follow</code> across all pages and enables standard <code className="font-mono text-[11px] bg-slate-100 px-1 rounded">/robots.txt</code> crawling.
+              </p>
+            </div>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => handleSiteIndexingChange('noindex')}
+            className={`text-left p-4 rounded-xl border-2 transition-all flex items-start gap-3 ${
+              siteIndexing === 'noindex'
+                ? 'border-rose-500 bg-rose-50/40 ring-2 ring-rose-500/15'
+                : 'border-slate-200 hover:border-slate-300 bg-white'
+            }`}
+          >
+            <div
+              className={`p-2 rounded-lg shrink-0 ${
+                siteIndexing === 'noindex'
+                  ? 'bg-rose-500 text-white'
+                  : 'bg-slate-100 text-slate-500'
+              }`}
+            >
+              <EyeOff className="w-4 h-4" />
+            </div>
+            <div className="flex-1">
+              <div className="flex items-center justify-between">
+                <span className="text-sm font-bold text-slate-900">Noindex Entire Website</span>
+                {siteIndexing === 'noindex' && <Check className="w-4 h-4 text-rose-600" />}
+              </div>
+              <p className="text-xs text-slate-500 mt-1 leading-relaxed">
+                Applies <code className="font-mono text-[11px] bg-slate-100 px-1 rounded">noindex, nofollow</code> meta tags site-wide and sets <code className="font-mono text-[11px] bg-slate-100 px-1 rounded">Disallow: /</code> in <code className="font-mono text-[11px] bg-slate-100 px-1 rounded">/robots.txt</code>.
+              </p>
+            </div>
+          </button>
+        </div>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">

@@ -189,6 +189,7 @@ export interface NotFoundLog {
 }
 
 export interface TechnicalSeoSettings {
+  siteIndexing?: 'index' | 'noindex';
   sitemaps: {
     includePosts: boolean;
     includePages: boolean;

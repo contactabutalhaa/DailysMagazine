@@ -542,6 +542,7 @@ const INITIAL_AI_BOTS = [
 
 // Initial Technical SEO Settings
 const INITIAL_SEO_SETTINGS: TechnicalSeoSettings = {
+  siteIndexing: 'noindex',
   sitemaps: {
     includePosts: true,
     includePages: true,
@@ -1239,12 +1240,20 @@ class CmsStore {
       ...this.seoSettings,
       ...updates,
       sitemaps: { ...this.seoSettings.sitemaps, ...updates.sitemaps },
-      robotsTxt: {
-        ...this.seoSettings.robotsTxt,
-        ...updates.robotsTxt,
-        aiBotMatrix: { ...this.seoSettings.robotsTxt.aiBotMatrix, ...updates.robotsTxt?.aiBotMatrix },
-      },
-      llmsTxt: { ...this.seoSettings.llmsTxt, ...updates.llmsTxt },
+      robotsTxt:
+        typeof updates.robotsTxt === 'string'
+          ? updates.robotsTxt
+          : typeof this.seoSettings.robotsTxt === 'string'
+          ? this.seoSettings.robotsTxt
+          : {
+              ...this.seoSettings.robotsTxt,
+              ...updates.robotsTxt,
+              aiBotMatrix: {
+                ...this.seoSettings.robotsTxt?.aiBotMatrix,
+                ...updates.robotsTxt?.aiBotMatrix,
+              },
+            },
+      llmsTxt: updates.llmsTxt ?? this.seoSettings.llmsTxt,
       globalSchema: { ...this.seoSettings.globalSchema, ...updates.globalSchema },
       verification: { ...this.seoSettings.verification, ...updates.verification },
       indexing: { ...this.seoSettings.indexing, ...updates.indexing },
@@ -1252,7 +1261,9 @@ class CmsStore {
     };
 
     // Auto sync robots.txt text if AI bot matrix changed
-    this.syncRobotsTxtFromMatrix();
+    if (typeof this.seoSettings.robotsTxt === 'object' && this.seoSettings.robotsTxt?.aiBotMatrix) {
+      this.syncRobotsTxtFromMatrix();
+    }
 
     return this.seoSettings;
   }

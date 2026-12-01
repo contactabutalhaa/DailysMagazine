@@ -369,7 +369,7 @@ export default function AdminSidebar() {
                     : 'text-slate-600 hover:text-orange-600 hover:bg-slate-100/60'
                 }`}
               >
-                Indexing & APIs
+                Site Index / Noindex
               </Link>
             </div>
           )}

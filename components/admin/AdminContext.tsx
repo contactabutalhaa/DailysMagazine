@@ -92,6 +92,17 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
       })
       .catch(() => {});
 
+    // Fetch persisted SEO settings (siteIndexing, robotsTxt)
+    fetch('/api/seo')
+      .then((res) => res.json())
+      .then((data) => {
+        if (data && (data.siteIndexing === 'index' || data.siteIndexing === 'noindex')) {
+          cmsStore.updateTechnicalSeoSettings(data);
+          refreshAll();
+        }
+      })
+      .catch(() => {});
+
     const savedDark = localStorage.getItem('dailys_admin_dark_mode');
     if (savedDark === 'true') {
       setDarkMode(true);
@@ -263,6 +274,11 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
   const updateSeoSettings = (updates: Partial<TechnicalSeoSettings>) => {
     cmsStore.updateTechnicalSeoSettings(updates);
     refreshAll();
+    fetch('/api/seo', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(updates),
+    }).catch(() => {});
     showToast('Technical SEO & crawler settings updated.');
   };
 

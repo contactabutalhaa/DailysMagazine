@@ -2,17 +2,35 @@ import type { Metadata } from 'next';
 import './globals.css';
 import PublicLayoutWrapper from '@/components/PublicLayoutWrapper';
 import { cmsStore } from '@/lib/cms-store';
+import { getSiteIndexingMode } from '@/lib/seo-storage';
 import { generateOrganizationSchema, generateWebSiteSchema } from '@/lib/schema-generator';
 
 export function generateMetadata(): Metadata {
   const seo = cmsStore.getTechnicalSeoSettings();
   const v = seo.webmasterVerification;
+  const siteIndexing = getSiteIndexingMode();
 
   return {
     title: 'DailysMagazine | Fresh Perspectives, Bold Ideas & Modern Living',
     description:
       'DailysMagazine (dailysmagazine.com) is a modern digital publication delivering crisp editorial journalism across culture, lifestyle, technology, business, ideas, design, climate, and wellness.',
     metadataBase: new URL('https://dailysmagazine.com'),
+    robots:
+      siteIndexing === 'noindex'
+        ? {
+            index: false,
+            follow: false,
+            nocache: true,
+            googleBot: {
+              index: false,
+              follow: false,
+              noimageindex: true,
+            },
+          }
+        : {
+            index: true,
+            follow: true,
+          },
     keywords: [
       'DailysMagazine',
       'Culture',
